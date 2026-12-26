@@ -1,0 +1,17 @@
+# Gradle
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Android Studio / Signing
+*.jks
+*.keystore
+!debug.keystore
+google-services.json
