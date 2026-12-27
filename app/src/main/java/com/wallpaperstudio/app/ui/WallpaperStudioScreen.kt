@@ -1,5 +1,8 @@
 package com.wallpaperstudio.app.ui
 
+import android.app.WallpaperManager
+import android.content.ComponentName
+import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lock
@@ -41,7 +45,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.wallpaperstudio.app.export.WallpaperExporter
 import com.wallpaperstudio.app.export.WallpaperTarget
-import com.wallpaperstudio.app.model.WallpaperConfig
+import com.wallpaperstudio.app.live.LiveWallpaperService
+import com.wallpaperstudio.app.model.WallpaperPrefs
 import com.wallpaperstudio.app.ui.components.ControlPanel
 import com.wallpaperstudio.app.ui.components.HomePreviewOverlay
 import com.wallpaperstudio.app.ui.components.WallpaperCanvas
@@ -53,11 +58,16 @@ fun WallpaperStudioScreen() {
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var config by remember { mutableStateOf(WallpaperConfig()) }
+    var config by remember { mutableStateOf(WallpaperPrefs.load(context)) }
     var showHomePreview by remember { mutableStateOf(true) }
     var showControls by remember { mutableStateOf(true) }
     var showExportDialog by remember { mutableStateOf(false) }
     var isProcessing by remember { mutableStateOf(false) }
+
+    val updateConfig: (com.wallpaperstudio.app.model.WallpaperConfig) -> Unit = { newConfig ->
+        config = newConfig
+        WallpaperPrefs.save(context, newConfig)
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
@@ -107,7 +117,7 @@ fun WallpaperStudioScreen() {
             if (showControls) {
                 ControlPanel(
                     config = config,
-                    onConfigChange = { config = it },
+                    onConfigChange = updateConfig,
                     modifier = Modifier.align(Alignment.BottomCenter)
                 )
             }
@@ -124,6 +134,29 @@ fun WallpaperStudioScreen() {
             title = { Text("Áp dụng hoặc Lưu hình nền") },
             text = {
                 Column {
+                    ListItem(
+                        headlineContent = { Text("Đặt làm Hình nền động (Live)") },
+                        supportingContent = { Text("Chạy hiệu ứng cây cối / nhân vật ngoài màn hình") },
+                        leadingContent = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            showExportDialog = false
+                            WallpaperPrefs.save(context, config)
+                            val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).apply {
+                                putExtra(
+                                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                                    ComponentName(context, LiveWallpaperService::class.java)
+                                )
+                            }
+                            runCatching {
+                                context.startActivity(intent)
+                            }.onFailure {
+                                runCatching {
+                                    context.startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
+                                }
+                            }
+                        }
+                    )
+                    HorizontalDivider()
                     ListItem(
                         headlineContent = { Text(WallpaperTarget.HOME.label) },
                         leadingContent = { Icon(Icons.Rounded.Home, contentDescription = null) },

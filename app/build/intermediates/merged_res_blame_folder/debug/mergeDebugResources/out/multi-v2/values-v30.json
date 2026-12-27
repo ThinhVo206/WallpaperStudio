@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.wallpaperstudio.app-mergeDebugResources-45:/values-v30/values-v30.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\Thinh\\.gradle\\caches\\8.9\\transforms\\ad9e510fb51749a827dfb532f4c940d0\\transformed\\material3-release\\res\\values-v30\\values-v30.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "72",
+                        "endOffsets": "123"
+                    }
+                }
+            ]
+        }
+    ]
+}

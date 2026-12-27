@@ -14,6 +14,12 @@ enum class PatternType(val label: String) {
     WAVES("Sóng")
 }
 
+enum class AnimatedScene(val label: String) {
+    NONE("Tĩnh"),
+    SWAYING_TREE("Cây & Lá rơi"),
+    LITTLE_SPIRIT("Nhân vật")
+}
+
 data class WallpaperConfig(
     val mode: WallpaperMode = WallpaperMode.GRADIENT,
     val primaryColor: Color = Color(0xFF1A237E),
@@ -24,7 +30,9 @@ data class WallpaperConfig(
     val patternDensity: Float = 0.5f,
     val patternOpacity: Float = 0.25f,
     val quoteText: String = "Stay focused,\nstay curious.",
-    val quoteSizeSp: Float = 28f
+    val quoteSizeSp: Float = 28f,
+    val animatedScene: AnimatedScene = AnimatedScene.NONE,
+    val animationSpeed: Float = 1.0f
 )
 
 val PresetPalettes: List<Pair<Color, Color>> = listOf(

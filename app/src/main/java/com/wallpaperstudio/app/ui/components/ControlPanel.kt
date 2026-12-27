@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -30,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.wallpaperstudio.app.model.AnimatedScene
 import com.wallpaperstudio.app.model.PatternType
 import com.wallpaperstudio.app.model.PresetPalettes
 import com.wallpaperstudio.app.model.WallpaperConfig
@@ -50,9 +53,11 @@ fun ControlPanel(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(max = 360.dp)
+                .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Mode selector
             Row(
@@ -66,6 +71,36 @@ fun ControlPanel(
                         label = { Text(mode.label) }
                     )
                 }
+            }
+
+            // Animated scene selector (Trees / Character)
+            Text(
+                text = "Hiệu ứng động (Cây cối / Nhân vật)",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                AnimatedScene.entries.forEach { scene ->
+                    FilterChip(
+                        selected = config.animatedScene == scene,
+                        onClick = { onConfigChange(config.copy(animatedScene = scene)) },
+                        label = { Text(scene.label) }
+                    )
+                }
+            }
+
+            if (config.animatedScene != AnimatedScene.NONE) {
+                LabeledSlider(
+                    label = "Tốc độ chuyển động: ${String.format("%.1fx", config.animationSpeed)}",
+                    value = config.animationSpeed,
+                    valueRange = 0.4f..2.0f,
+                    onValueChange = { onConfigChange(config.copy(animationSpeed = it)) }
+                )
             }
 
             // Palette presets
